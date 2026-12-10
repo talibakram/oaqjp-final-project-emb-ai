@@ -11,7 +11,7 @@ app = Flask("Emotion Detector")
 def sent_detector():
     """
     Receives text from the HTML interface, runs emotion detection,
-    and returns the formatted response string.
+    and returns the formatted response string or an error message.
     """
     text_to_analyze = request.args.get('textToAnalyze')
     response = emotion_detector(text_to_analyze)
@@ -22,6 +22,9 @@ def sent_detector():
     joy = response['joy']
     sadness = response['sadness']
     dominant_emotion = response['dominant_emotion']
+
+    if dominant_emotion is None:
+        return "Invalid text! Please try again!"
 
     return (
         f"For the given statement, the system response is "

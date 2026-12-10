@@ -8,8 +8,8 @@ import requests
 def emotion_detector(text_to_analyze):
     """
     Sends a POST request to the Watson NLP Emotion Predict service,
-    parses the JSON response, and returns emotion scores along with
-    the dominant emotion.
+    handles HTTP 400 errors for blank input, and returns emotion scores
+    along with the dominant emotion.
     """
     url = (
         'https://sn-watson-emotion.labs.skills.network/v1/'
@@ -19,6 +19,17 @@ def emotion_detector(text_to_analyze):
     header = {"grpc-metadata-mm-model-id": "emotion_aggregated-workflow_lang_en_stock"}
 
     response = requests.post(url, json=myobj, headers=header, timeout=10)
+
+    if response.status_code == 400:
+        return {
+            'anger': None,
+            'disgust': None,
+            'fear': None,
+            'joy': None,
+            'sadness': None,
+            'dominant_emotion': None
+        }
+
     formatted_response = json.loads(response.text)
 
     emotions = formatted_response['emotionPredictions'][0]['emotion']
